@@ -10,26 +10,32 @@
     body {
       margin: 0; min-height: 100vh; display: grid; place-items: center;
       padding: 24px; text-align: center;
-      font: 18px/1.6 Georgia, serif; color: #24382f; background: #e9efe9;
+      font: 16px/1.6 ui-monospace, Menlo, Consolas, monospace;
+      color: #c9e8c9; background: #071007;
     }
     main { max-width: 480px; }
-    h1 { font-size: 40px; font-weight: normal; line-height: 1.2; margin: 0 0 16px; }
-    .morse { font: bold 24px monospace; letter-spacing: 2px; }
-    input, button { font: inherit; padding: 10px 16px; border: 1px solid #24382f; border-radius: 6px; }
-    input { width: 180px; background: #fff; color: inherit; }
-    button { background: #24382f; color: #fff; cursor: pointer; }
-    #error { min-height: 1.6em; color: #a12b2b; }
+    #heart {
+      margin: 0 0 16px; font: min(12px, 2.4vw)/1 Menlo, Consolas, "Courier New", monospace;
+      color: #5fdc4a; text-shadow: 0 0 8px #2f9e20;
+    }
+    h1 { font-size: 24px; line-height: 1.3; margin: 0 0 12px; color: #fff; }
+    .morse { font-size: 24px; font-weight: bold; letter-spacing: 2px; color: #5fdc4a; }
+    input, button { font: inherit; padding: 10px 16px; border: 1px solid #5fdc4a; border-radius: 4px; }
+    input { width: 180px; background: transparent; color: #fff; }
+    button { background: #5fdc4a; color: #071007; cursor: pointer; }
+    #error { min-height: 1.6em; color: #ff9b8a; }
     [hidden] { display: none; }
   </style>
 </head>
 <body>
   <main>
+    <pre id="heart" aria-hidden="true"></pre>
     <section id="locked">
       <h1>You found our secret</h1>
       <p>One last puzzle. Decode this word:</p>
       <p class="morse">.-.. --- ...- .</p>
       <form id="form">
-        <input id="answer" aria-label="Secret word" autocomplete="off" autofocus>
+        <input id="answer" aria-label="Secret word" autocomplete="off">
         <button>Open</button>
       </form>
       <p id="error" role="alert"></p>
@@ -59,6 +65,67 @@
         document.getElementById("error").textContent = "Not quite, try again!";
       }
     });
+
+    // --- Spinning ASCII heart ---
+    const COLS = 60, ROWS = 30, SCALE = 25, DEPTH = 0.45;
+    const SHADES = ".:-=+*#%@";
+    const INTRO_MS = 2500;
+    const heart = document.getElementById("heart");
+
+    // Surface points: heart outline (t), shrunk and pushed forward/back (phi)
+    const points = [];
+    for (let t = 0; t < Math.PI * 2; t += 0.03) {
+      const ox = Math.sin(t) ** 3;
+      const oy = (13 * Math.cos(t) - 5 * Math.cos(2 * t) - 2 * Math.cos(3 * t) - Math.cos(4 * t)) / 16;
+      for (let phi = 0; phi <= Math.PI; phi += 0.04) {
+        const r = Math.sin(phi), z = Math.cos(phi);
+        const normal = [ox * r, oy * r, z / DEPTH];
+        const len = Math.hypot(...normal) || 1;
+        points.push({ x: ox * r, y: oy * r, z: z * DEPTH, n: normal.map(v => v / len) });
+      }
+    }
+    // Each cell switches from noise to heart at its own random moment
+    const delays = Array.from({ length: COLS * ROWS }, () => Math.random() * INTRO_MS);
+
+    function draw(elapsed, angle) {
+      const cells = new Array(COLS * ROWS).fill(" ");
+      const depth = new Array(COLS * ROWS).fill(-Infinity);
+      const cos = Math.cos(angle), sin = Math.sin(angle);
+      for (const p of points) {
+        const x = p.x * cos + p.z * sin;
+        const z = p.z * cos - p.x * sin;
+        const col = Math.round(COLS / 2 + x * SCALE);
+        const row = Math.round(ROWS / 2 - (p.y + 0.15) * SCALE * 0.6);
+        const i = row * COLS + col;
+        if (row < 0 || row >= ROWS || col < 0 || col >= COLS || z <= depth[i]) continue;
+        depth[i] = z;
+        const nx = p.n[0] * cos + p.n[2] * sin;
+        const nz = p.n[2] * cos - p.n[0] * sin;
+        const light = Math.max(0, -0.4 * nx + 0.5 * p.n[1] + 0.75 * nz);
+        cells[i] = SHADES[Math.min(SHADES.length - 1, Math.floor(light * SHADES.length))];
+      }
+      let out = "";
+      for (let i = 0; i < cells.length; i++) {
+        const noise = Math.random() < 0.2 ? SHADES[Math.floor(Math.random() * SHADES.length)] : " ";
+        out += elapsed < delays[i] ? noise : cells[i];
+        if (i % COLS === COLS - 1) out += "\n";
+      }
+      heart.textContent = out;
+    }
+
+    if (matchMedia("(prefers-reduced-motion: reduce)").matches) {
+      draw(Infinity, 0.4);
+    } else {
+      const start = performance.now();
+      let last = -Infinity;
+      requestAnimationFrame(function frame(now) {
+        if (now - last > 33) { // ~30 fps
+          last = now;
+          draw(now - start, (now - start) / 1200);
+        }
+        requestAnimationFrame(frame);
+      });
+    }
   </script>
 </body>
 </html>
