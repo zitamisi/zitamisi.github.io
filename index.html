@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex">
+  <title>You found it!</title>
+  <style>
+    * { box-sizing: border-box; }
+    body {
+      margin: 0; min-height: 100vh; display: grid; place-items: center;
+      padding: 24px; text-align: center;
+      font: 18px/1.6 Georgia, serif; color: #24382f; background: #e9efe9;
+    }
+    main { max-width: 480px; }
+    h1 { font-size: 40px; font-weight: normal; line-height: 1.2; margin: 0 0 16px; }
+    .morse { font: bold 24px monospace; letter-spacing: 2px; }
+    input, button { font: inherit; padding: 10px 16px; border: 1px solid #24382f; border-radius: 6px; }
+    input { width: 180px; background: #fff; color: inherit; }
+    button { background: #24382f; color: #fff; cursor: pointer; }
+    #error { min-height: 1.6em; color: #a12b2b; }
+    [hidden] { display: none; }
+  </style>
+</head>
+<body>
+  <main>
+    <section id="locked">
+      <h1>You found our secret</h1>
+      <p>One last puzzle. Decode this word:</p>
+      <p class="morse">.-.. --- ...- .</p>
+      <form id="form">
+        <input id="answer" aria-label="Secret word" autocomplete="off" autofocus>
+        <button>Open</button>
+      </form>
+      <p id="error" role="alert"></p>
+    </section>
+
+    <section id="secret" hidden>
+      <h1>Well done, detective!</h1>
+      <p>You are one of the few who cracked it. Whisper the word
+         "pineapple" to us at the wedding to claim your prize.</p>
+      <!-- Voice note: put voice.mp3 next to this file, then uncomment:
+      <audio controls src="voice.mp3"></audio>
+      -->
+    </section>
+  </main>
+
+  <script>
+    // Just for fun, not real security: anyone can read this source.
+    const SECRET = "love";
+
+    document.getElementById("form").addEventListener("submit", (event) => {
+      event.preventDefault();
+      const answer = document.getElementById("answer").value.trim().toLowerCase();
+      if (answer === SECRET) {
+        document.getElementById("locked").hidden = true;
+        document.getElementById("secret").hidden = false;
+      } else {
+        document.getElementById("error").textContent = "Not quite, try again!";
+      }
+    });
+  </script>
+</body>
+</html>
