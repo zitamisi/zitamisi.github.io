@@ -1,10 +1,10 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="hu">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="robots" content="noindex">
-  <title>You found it!</title>
+  <title>Megtaláltad!</title>
   <style>
     * { box-sizing: border-box; }
     body {
@@ -19,53 +19,17 @@
       color: #5fdc4a; text-shadow: 0 0 8px #2f9e20;
     }
     h1 { font-size: 24px; line-height: 1.3; margin: 0 0 12px; color: #fff; }
-    .morse { font-size: 24px; font-weight: bold; letter-spacing: 2px; color: #5fdc4a; }
-    input, button { font: inherit; padding: 10px 16px; border: 1px solid #5fdc4a; border-radius: 4px; }
-    input { width: 180px; background: transparent; color: #fff; }
-    button { background: #5fdc4a; color: #071007; cursor: pointer; }
-    #error { min-height: 1.6em; color: #ff9b8a; }
-    [hidden] { display: none; }
+    .word { font-size: 18px; font-weight: bold; color: #5fdc4a; }
   </style>
 </head>
 <body>
   <main>
     <pre id="heart" aria-hidden="true"></pre>
-    <section id="locked">
-      <h1>You found our secret</h1>
-      <p>One last puzzle. Decode this word:</p>
-      <p class="morse">.-.. --- ...- .</p>
-      <form id="form">
-        <input id="answer" aria-label="Secret word" autocomplete="off">
-        <button>Open</button>
-      </form>
-      <p id="error" role="alert"></p>
-    </section>
-
-    <section id="secret" hidden>
-      <h1>Well done, detective!</h1>
-      <p>You are one of the few who cracked it. Whisper the word
-         "pineapple" to us at the wedding to claim your prize.</p>
-      <!-- Voice note: put voice.mp3 next to this file, then uncomment:
-      <audio controls src="voice.mp3"></audio>
-      -->
-    </section>
+    <h1>Megtaláltad a titkunkat!</h1>
+    <p>Már csak egy dolgod maradt: hívj fel minket, hogy megkapd a jutalmad!</p>
   </main>
 
   <script>
-    // Just for fun, not real security: anyone can read this source.
-    const SECRET = "love";
-
-    document.getElementById("form").addEventListener("submit", (event) => {
-      event.preventDefault();
-      const answer = document.getElementById("answer").value.trim().toLowerCase();
-      if (answer === SECRET) {
-        document.getElementById("locked").hidden = true;
-        document.getElementById("secret").hidden = false;
-      } else {
-        document.getElementById("error").textContent = "Not quite, try again!";
-      }
-    });
-
     // --- Spinning ASCII heart ---
     const COLS = 60, ROWS = 30, SCALE = 25, DEPTH = 0.45;
     const SHADES = ".:-=+*#%@";
